@@ -2,15 +2,15 @@
 """Análise estatística do efeito da camada semântica.
 
 O relatório (`03_relatorio.py`) descreve os dados; este script testa se a
-diferença entre os cenários é distinguível de zero.
+diferença entre os cenários é maior do que a variação entre repetições.
 
-**Método: teste de permutação pareado.** A unidade é a pergunta, e não a
-execução, porque as três repetições de uma mesma pergunta não são observações
-independentes — a pergunta é o que varia. Para cada pergunta, as seis execuções
+**Método: teste de permutação pareado.** O pareamento é por pergunta. Para cada uma, as seis execuções
 (três de cada cenário) são reembaralhadas e reatribuídas aos cenários; a
 estatística é a média, entre perguntas, da diferença de taxa de sucesso. Sob a
 hipótese nula os dois cenários são intercambiáveis, e a distribuição obtida é a
-referência do teste.
+referência do teste. Ele indica se a diferença nas perguntas avaliadas é maior do
+que a variação entre repetições; não mede se o ganho se repetiria em outras
+perguntas.
 
 O intervalo de confiança sai da **mesma** distribuição nula, e não de uma
 aproximação normal: a nula aqui é discreta — as taxas só assumem múltiplos de
@@ -79,7 +79,8 @@ def testar(por_pergunta, ids, reamostragens: int, semente: int = SEMENTE) -> dic
         nulos.append(statistics.mean(difs))
 
     nulos.sort()
-    extremos = sum(1 for x in nulos if abs(x) >= abs(observado))
+    # A folga evita perder empates por arredondamento de ponto flutuante.
+    extremos = sum(1 for x in nulos if abs(x) >= abs(observado) - 1e-9)
     p = extremos / len(nulos)
 
     # Intervalo pela mesma distribuição: o efeito observado deslocado pelos
