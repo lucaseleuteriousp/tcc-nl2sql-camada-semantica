@@ -1,0 +1,281 @@
+[
+  {
+    "question_id": 28,
+    "db_id": "california_schools",
+    "pergunta": "Consider the average difference between K-12 enrollment and 15-17 enrollment of schools that are locally funded, list the names and DOC type of schools which has a difference above this average.",
+    "sql_gabarito": "SELECT T2.School, T2.DOC FROM frpm AS T1 INNER JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode WHERE T2.FundingType = 'Locally funded' AND (T1.`Enrollment (K-12)` - T1.`Enrollment (Ages 5-17)`) > (SELECT AVG(T3.`Enrollment (K-12)` - T3.`Enrollment (Ages 5-17)`) FROM frpm AS T3 INNER JOIN schools AS T4 ON T3.CDSCode = T4.CDSCode WHERE T4.FundingType = 'Locally funded')",
+    "dificuldade": "challenging",
+    "evidence_bird": "Difference between K-12 enrollment and 15-17 enrollment can be computed by `Enrollment (K-12)` - `Enrollment (Ages 5-17)`",
+    "usar_evidence": false
+  },
+  {
+    "question_id": 1,
+    "db_id": "california_schools",
+    "pergunta": "Please list the lowest three eligible free rates for students aged 5-17 in continuation schools.",
+    "sql_gabarito": "SELECT `Free Meal Count (Ages 5-17)` / `Enrollment (Ages 5-17)` FROM frpm WHERE `Educational Option Type` = 'Continuation School' AND `Free Meal Count (Ages 5-17)` / `Enrollment (Ages 5-17)` IS NOT NULL ORDER BY `Free Meal Count (Ages 5-17)` / `Enrollment (Ages 5-17)` ASC LIMIT 3",
+    "dificuldade": "moderate",
+    "evidence_bird": "Eligible free rates for students aged 5-17 = `Free Meal Count (Ages 5-17)` / `Enrollment (Ages 5-17)`",
+    "usar_evidence": false
+  },
+  {
+    "question_id": 4,
+    "db_id": "california_schools",
+    "pergunta": "Please list the phone numbers of the direct charter-funded schools that are opened after 2000/1/1.",
+    "sql_gabarito": "SELECT T2.Phone FROM frpm AS T1 INNER JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode WHERE T1.`Charter Funding Type` = 'Directly funded' AND T1.`Charter School (Y/N)` = 1 AND T2.OpenDate > '2000-01-01'",
+    "dificuldade": "moderate",
+    "evidence_bird": "Charter schools refers to `Charter School (Y/N)` = 1 in the frpm",
+    "usar_evidence": false
+  },
+  {
+    "question_id": 12,
+    "db_id": "california_schools",
+    "pergunta": "Among the schools with an SAT excellence rate of over 0.3, what is the highest eligible free rate for students aged 5-17?",
+    "sql_gabarito": "SELECT MAX(CAST(T1.`Free Meal Count (Ages 5-17)` AS REAL) / T1.`Enrollment (Ages 5-17)`) FROM frpm AS T1 INNER JOIN satscores AS T2 ON T1.CDSCode = T2.cds WHERE CAST(T2.NumGE1500 AS REAL) / T2.NumTstTakr > 0.3",
+    "dificuldade": "moderate",
+    "evidence_bird": "Excellence rate = NumGE1500 / NumTstTakr; Eligible free rates for students aged 5-17 = `Free Meal Count (Ages 5-17)` / `Enrollment (Ages 5-17)`",
+    "usar_evidence": false
+  },
+  {
+    "question_id": 23,
+    "db_id": "california_schools",
+    "pergunta": "List the names of schools with more than 30 difference in enrollements between K-12 and ages 5-17? Please also give the full street adress of the schools.",
+    "sql_gabarito": "SELECT T1.School, T1.Street FROM schools AS T1 INNER JOIN frpm AS T2 ON T1.CDSCode = T2.CDSCode WHERE T2.`Enrollment (K-12)` - T2.`Enrollment (Ages 5-17)` > 30",
+    "dificuldade": "moderate",
+    "evidence_bird": "Diffrence in enrollement = `Enrollment (K-12)` - `Enrollment (Ages 5-17)`",
+    "usar_evidence": false
+  },
+  {
+    "question_id": 24,
+    "db_id": "california_schools",
+    "pergunta": "Give the names of the schools with the percent eligible for free meals in K-12 is more than 0.1 and test takers whose test score is greater than or equal to 1500?",
+    "sql_gabarito": "SELECT T2.`School Name` FROM satscores AS T1 INNER JOIN frpm AS T2 ON T1.cds = T2.CDSCode WHERE CAST(T2.`Free Meal Count (K-12)` AS REAL) / T2.`Enrollment (K-12)` > 0.1 AND T1.NumGE1500 > 0",
+    "dificuldade": "moderate",
+    "evidence_bird": "Percent eligible for free meals = Free Meal Count (K-12) / Total (Enrollment (K-12)",
+    "usar_evidence": false
+  },
+  {
+    "question_id": 0,
+    "db_id": "california_schools",
+    "pergunta": "What is the highest eligible free rate for K-12 students in the schools in Alameda County?",
+    "sql_gabarito": "SELECT `Free Meal Count (K-12)` / `Enrollment (K-12)` FROM frpm WHERE `County Name` = 'Alameda' ORDER BY (CAST(`Free Meal Count (K-12)` AS REAL) / `Enrollment (K-12)`) DESC LIMIT 1",
+    "dificuldade": "simple",
+    "evidence_bird": "Eligible free rate for K-12 = `Free Meal Count (K-12)` / `Enrollment (K-12)`",
+    "usar_evidence": false
+  },
+  {
+    "question_id": 2,
+    "db_id": "california_schools",
+    "pergunta": "Please list the zip code of all the charter schools in Fresno County Office of Education.",
+    "sql_gabarito": "SELECT T2.Zip FROM frpm AS T1 INNER JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode WHERE T1.`District Name` = 'Fresno County Office of Education' AND T1.`Charter School (Y/N)` = 1",
+    "dificuldade": "simple",
+    "evidence_bird": "Charter schools refers to `Charter School (Y/N)` = 1 in the table fprm",
+    "usar_evidence": false
+  },
+  {
+    "question_id": 3,
+    "db_id": "california_schools",
+    "pergunta": "What is the unabbreviated mailing street address of the school with the highest FRPM count for K-12 students?",
+    "sql_gabarito": "SELECT T2.MailStreet FROM frpm AS T1 INNER JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode ORDER BY T1.`FRPM Count (K-12)` DESC LIMIT 1",
+    "dificuldade": "simple",
+    "evidence_bird": "",
+    "usar_evidence": false
+  },
+  {
+    "question_id": 5,
+    "db_id": "california_schools",
+    "pergunta": "How many schools with an average score in Math greater than 400 in the SAT test are exclusively virtual?",
+    "sql_gabarito": "SELECT COUNT(DISTINCT T2.School) FROM satscores AS T1 INNER JOIN schools AS T2 ON T1.cds = T2.CDSCode WHERE T2.Virtual = 'F' AND T1.AvgScrMath > 400",
+    "dificuldade": "simple",
+    "evidence_bird": "Exclusively virtual refers to Virtual = 'F'",
+    "usar_evidence": false
+  },
+  {
+    "question_id": 6,
+    "db_id": "california_schools",
+    "pergunta": "Among the schools with the SAT test takers of over 500, please list the schools that are magnet schools or offer a magnet program.",
+    "sql_gabarito": "SELECT T2.School FROM satscores AS T1 INNER JOIN schools AS T2 ON T1.cds = T2.CDSCode WHERE T2.Magnet = 1 AND T1.NumTstTakr > 500",
+    "dificuldade": "simple",
+    "evidence_bird": "Magnet schools or offer a magnet program means that Magnet = 1",
+    "usar_evidence": false
+  },
+  {
+    "question_id": 7,
+    "db_id": "california_schools",
+    "pergunta": "What is the phone number of the school that has the highest number of test takers with an SAT score of over 1500?",
+    "sql_gabarito": "SELECT T2.Phone FROM satscores AS T1 INNER JOIN schools AS T2 ON T1.cds = T2.CDSCode ORDER BY T1.NumGE1500 DESC LIMIT 1",
+    "dificuldade": "simple",
+    "evidence_bird": "",
+    "usar_evidence": false
+  },
+  {
+    "question_id": 8,
+    "db_id": "california_schools",
+    "pergunta": "What is the number of SAT test takers of the schools with the highest FRPM count for K-12 students?",
+    "sql_gabarito": "SELECT NumTstTakr FROM satscores WHERE cds = ( SELECT CDSCode FROM frpm ORDER BY `FRPM Count (K-12)` DESC LIMIT 1 )",
+    "dificuldade": "simple",
+    "evidence_bird": "",
+    "usar_evidence": false
+  },
+  {
+    "question_id": 9,
+    "db_id": "california_schools",
+    "pergunta": "Among the schools with the average score in Math over 560 in the SAT test, how many schools are directly charter-funded?",
+    "sql_gabarito": "SELECT COUNT(T2.`School Code`) FROM satscores AS T1 INNER JOIN frpm AS T2 ON T1.cds = T2.CDSCode WHERE T1.AvgScrMath > 560 AND T2.`Charter Funding Type` = 'Directly funded'",
+    "dificuldade": "simple",
+    "evidence_bird": "",
+    "usar_evidence": false
+  },
+  {
+    "question_id": 94,
+    "db_id": "financial",
+    "pergunta": "List out the account numbers of female clients who are oldest and has lowest average salary, calculate the gap between this lowest average salary with the highest average salary?",
+    "sql_gabarito": "SELECT T1.account_id , ( SELECT MAX(A11) - MIN(A11) FROM district ) FROM account AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id INNER JOIN disp AS T3 ON T1.account_id = T3.account_id INNER JOIN client AS T4 ON T3.client_id = T4.client_id WHERE T2.district_id = ( SELECT district_id FROM client WHERE gender = 'F' ORDER BY birth_date ASC LIMIT 1 ) ORDER BY T2.A11 DESC LIMIT 1",
+    "dificuldade": "challenging",
+    "evidence_bird": "Female means gender = 'F'; A11 refers to average salary; Gap = highest average salary - lowest average salary; If the person A's birthdate > B's birthdate, it means that person B is order than person A.",
+    "usar_evidence": false
+  },
+  {
+    "question_id": 89,
+    "db_id": "financial",
+    "pergunta": "How many accounts who choose issuance after transaction are staying in East Bohemia region?",
+    "sql_gabarito": "SELECT COUNT(T2.account_id) FROM district AS T1 INNER JOIN account AS T2 ON T1.district_id = T2.district_id WHERE T1.A3 = 'east Bohemia' AND T2.frequency = 'POPLATEK PO OBRATU'",
+    "dificuldade": "moderate",
+    "evidence_bird": "A3 contains the data of region; 'POPLATEK PO OBRATU' represents for 'issuance after transaction'.",
+    "usar_evidence": false
+  },
+  {
+    "question_id": 93,
+    "db_id": "financial",
+    "pergunta": "How many male customers who are living in North Bohemia have average salary greater than 8000?",
+    "sql_gabarito": "SELECT COUNT(T1.client_id) FROM client AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T1.gender = 'M' AND T2.A3 = 'north Bohemia' AND T2.A11 > 8000",
+    "dificuldade": "moderate",
+    "evidence_bird": "Male means that gender = 'M'; A3 refers to region; A11 pertains to average salary.",
+    "usar_evidence": false
+  },
+  {
+    "question_id": 95,
+    "db_id": "financial",
+    "pergunta": "List out the account numbers of clients who are youngest and have highest average salary?",
+    "sql_gabarito": "SELECT T1.account_id  FROM account AS T1 INNER JOIN disp AS T2 ON T1.account_id = T2.account_id INNER JOIN client AS T3 ON T2.client_id = T3.client_id INNER JOIN district AS T4 on T4.district_id = T1.district_id WHERE T2.client_id = ( SELECT client_id FROM client ORDER BY birth_date DESC LIMIT 1) GROUP BY T4.A11, T1.account_id",
+    "dificuldade": "moderate",
+    "evidence_bird": "If the person A's birthdate < B's birthdate, it means that person B is younger than person A; A11 refers to average salary",
+    "usar_evidence": false
+  },
+  {
+    "question_id": 98,
+    "db_id": "financial",
+    "pergunta": "Among the accounts who have approved loan date in 1997, list out the accounts that have the lowest approved amount and choose weekly issuance statement.",
+    "sql_gabarito": "SELECT T2.account_id FROM loan AS T1 INNER JOIN account AS T2 ON T1.account_id = T2.account_id WHERE STRFTIME('%Y', T1.date) = '1997' AND T2.frequency = 'POPLATEK TYDNE' ORDER BY T1.amount LIMIT 1",
+    "dificuldade": "moderate",
+    "evidence_bird": "'POPLATEK TYDNE' stands for weekly issuance",
+    "usar_evidence": false
+  },
+  {
+    "question_id": 99,
+    "db_id": "financial",
+    "pergunta": "Among the accounts who have loan validity more than 12 months, list out the accounts that have the highest approved amount and have account opening date in 1993.",
+    "sql_gabarito": "SELECT T1.account_id FROM loan AS T1 INNER JOIN account AS T2 ON T1.account_id = T2.account_id WHERE STRFTIME('%Y', T2.date) = '1993' AND T1.duration > 12 ORDER BY T1.amount DESC LIMIT 1",
+    "dificuldade": "moderate",
+    "evidence_bird": "Loan validity more than 12 months refers to duration > 12",
+    "usar_evidence": false
+  },
+  {
+    "question_id": 100,
+    "db_id": "financial",
+    "pergunta": "Among the account opened, how many female customers who were born before 1950 and stayed in Sokolov?",
+    "sql_gabarito": "SELECT COUNT(T2.client_id) FROM district AS T1 INNER JOIN client AS T2 ON T1.district_id = T2.district_id WHERE T2.gender = 'F' AND STRFTIME('%Y', T2.birth_date) < '1950' AND T1.A2 = 'Sokolov'",
+    "dificuldade": "moderate",
+    "evidence_bird": "Customers refer to clients; Female refers to gender = 'F'; Names of districts appear in column A2",
+    "usar_evidence": false
+  },
+  {
+    "question_id": 90,
+    "db_id": "financial",
+    "pergunta": "How many accounts who have region in Prague are eligible for loans?",
+    "sql_gabarito": "SELECT COUNT(T1.account_id) FROM account AS T1 INNER JOIN loan AS T2 ON T1.account_id = T2.account_id INNER JOIN district AS T3 ON T1.district_id = T3.district_id WHERE T3.A3 = 'Prague'",
+    "dificuldade": "simple",
+    "evidence_bird": "A3 contains the data of region",
+    "usar_evidence": false
+  },
+  {
+    "question_id": 91,
+    "db_id": "financial",
+    "pergunta": "The average unemployment ratio of 1995 and 1996, which one has higher percentage?",
+    "sql_gabarito": "SELECT DISTINCT IIF(AVG(A13) > AVG(A12), '1996', '1995') FROM district",
+    "dificuldade": "simple",
+    "evidence_bird": "A12 refers to unemploymant rate 1995; A13 refers to unemploymant rate 1996",
+    "usar_evidence": false
+  },
+  {
+    "question_id": 92,
+    "db_id": "financial",
+    "pergunta": "List out the no. of districts that have female average salary is more than 6000 but less than 10000?",
+    "sql_gabarito": "SELECT COUNT(DISTINCT T2.district_id)  FROM client AS T1 INNER JOIN district AS T2 ON T1.district_id = T2.district_id WHERE T1.gender = 'F' AND T2.A11 BETWEEN 6000 AND 10000",
+    "dificuldade": "simple",
+    "evidence_bird": "A11 refers to average salary; Female mapps to gender = 'F'",
+    "usar_evidence": false
+  },
+  {
+    "question_id": 96,
+    "db_id": "financial",
+    "pergunta": "How many customers who choose statement of weekly issuance are Owner?",
+    "sql_gabarito": "SELECT COUNT(T1.account_id) FROM account AS T1 INNER JOIN disp AS T2 ON T1.account_id = T2.account_id WHERE T2.type = 'OWNER' AND T1.frequency = 'POPLATEK TYDNE'",
+    "dificuldade": "simple",
+    "evidence_bird": "'POPLATEK TYDNE' stands for weekly issuance",
+    "usar_evidence": false
+  },
+  {
+    "question_id": 97,
+    "db_id": "financial",
+    "pergunta": "List out the id number of client who choose statement of issuance after transaction are Disponent?",
+    "sql_gabarito": "SELECT T2.client_id FROM account AS T1 INNER JOIN disp AS T2 ON T1.account_id = T2.account_id WHERE T1.frequency = 'POPLATEK PO OBRATU' AND T2.type = 'DISPONENT'",
+    "dificuldade": "simple",
+    "evidence_bird": "'POPLATEK PO OBRATU' stands for issuance after transaction",
+    "usar_evidence": false
+  },
+  {
+    "question_id": 101,
+    "db_id": "financial",
+    "pergunta": "List out the accounts who have the earliest trading date in 1995 ?",
+    "sql_gabarito": "SELECT account_id FROM trans WHERE STRFTIME('%Y', date) = '1995' ORDER BY date ASC LIMIT 1",
+    "dificuldade": "simple",
+    "evidence_bird": "",
+    "usar_evidence": false
+  },
+  {
+    "question_id": 102,
+    "db_id": "financial",
+    "pergunta": "State different accounts who have account opening date before 1997 and own an amount of money greater than 3000USD",
+    "sql_gabarito": "SELECT DISTINCT T2.account_id FROM trans AS T1 INNER JOIN account AS T2 ON T1.account_id = T2.account_id WHERE STRFTIME('%Y', T2.date) < '1997' AND T1.amount > 3000",
+    "dificuldade": "simple",
+    "evidence_bird": "",
+    "usar_evidence": false
+  },
+  {
+    "question_id": 103,
+    "db_id": "financial",
+    "pergunta": "Which client issued his/her card in 1994/3/3, give his/her client id.",
+    "sql_gabarito": "SELECT T2.client_id FROM client AS T1 INNER JOIN disp AS T2 ON T1.client_id = T2.client_id INNER JOIN card AS T3 ON T2.disp_id = T3.disp_id WHERE T3.issued = '1994-03-03'",
+    "dificuldade": "simple",
+    "evidence_bird": "",
+    "usar_evidence": false
+  },
+  {
+    "question_id": 104,
+    "db_id": "financial",
+    "pergunta": "The transaction of 840 USD happened in 1998/10/14, when was this account opened?",
+    "sql_gabarito": "SELECT T1.date FROM account AS T1 INNER JOIN trans AS T2 ON T1.account_id = T2.account_id WHERE T2.amount = 840 AND T2.date = '1998-10-14'",
+    "dificuldade": "simple",
+    "evidence_bird": "",
+    "usar_evidence": false
+  },
+  {
+    "question_id": 105,
+    "db_id": "financial",
+    "pergunta": "There was a loan approved in 1994/8/25, where was that account opened, give the district Id of the branch.",
+    "sql_gabarito": "SELECT T1.district_id FROM account AS T1 INNER JOIN loan AS T2 ON T1.account_id = T2.account_id WHERE T2.date = '1994-08-25'",
+    "dificuldade": "simple",
+    "evidence_bird": "",
+    "usar_evidence": false
+  }
+]
